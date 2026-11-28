@@ -1041,6 +1041,7 @@
     border: 1px solid rgba(255,255,255,0.1);
     white-space: nowrap;
   }
+  .toast:not(.show) { visibility: hidden; }
   .toast.show { transform: translateX(-50%) translateY(0); }
 
   /* ===== RESPONSIVE ===== */
@@ -1174,6 +1175,41 @@
     .glb-img { max-width: 96vw; max-height: 80vh; }
   }
 
+
+  /* ===== AGBARA NLA POPUP ===== */
+  .an-overlay{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:16px;
+    background:rgba(10,12,28,.82);backdrop-filter:blur(6px);opacity:0;transition:opacity .4s ease}
+  .an-overlay.show{display:flex}
+  .an-overlay.in{opacity:1}
+  .an-modal{position:relative;width:100%;max-width:920px;max-height:calc(100vh - 32px);overflow:auto;
+    background:#0d0f1f;border:1px solid rgba(212,168,67,.5);border-radius:20px;
+    box-shadow:0 30px 90px rgba(0,0,0,.65),0 0 60px rgba(232,100,26,.25);
+    display:grid;grid-template-columns:1fr;transform:translateY(24px) scale(.97);transition:transform .45s cubic-bezier(.2,.9,.3,1.2)}
+  .an-overlay.in .an-modal{transform:none}
+  .an-art{display:block;width:100%;height:38vh;min-height:220px;object-fit:cover;object-position:top;background:#0d0f1f}
+  .an-body{padding:22px 22px 26px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:10px}
+  .an-badge{align-self:center;border:1px solid var(--gold);color:var(--gold);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;padding:5px 14px;border-radius:50px}
+  .an-title{font-family:'Syne',sans-serif;font-weight:800;color:#fff;font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.1}
+  .an-title span{color:var(--orange)}
+  .an-sub{color:var(--gold);letter-spacing:3px;font-size:12px;text-transform:uppercase;font-weight:500}
+  .an-meta{color:rgba(255,255,255,.85);font-size:15px;line-height:1.5}
+  .an-meta b{color:#fff}
+  .an-cta{display:inline-block;margin-top:6px;background:var(--orange);color:#fff !important;text-decoration:none;
+    padding:15px 30px;border-radius:50px;font-weight:600;font-size:16px;animation:anPulse 2s infinite;transition:var(--transition)}
+  .an-cta:hover{background:var(--orange-light);transform:translateY(-2px)}
+  @keyframes anPulse{0%{box-shadow:0 0 0 0 rgba(232,100,26,.6)}70%{box-shadow:0 0 0 16px rgba(232,100,26,0)}100%{box-shadow:0 0 0 0 rgba(232,100,26,0)}}
+  .an-note{font-size:12px;color:rgba(255,255,255,.55)}
+  .an-close{position:absolute;top:10px;right:10px;z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);
+    background:rgba(13,15,31,.8);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+  .an-close:hover{background:var(--orange)}
+  .an-pill{position:fixed;left:16px;bottom:16px;z-index:4000;display:none;align-items:center;gap:8px;background:var(--orange);color:#fff !important;
+    text-decoration:none;padding:12px 18px;border-radius:50px;font-weight:600;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:anPulse 2s infinite}
+  .an-pill.show{display:flex}
+  @media(min-width:800px){
+    .an-modal{grid-template-columns:1.1fr 1fr}
+    .an-art{height:100%;min-height:0;object-fit:cover;object-position:center}
+    .an-body{padding:36px 32px}
+  }
 </style>
 </head>
 <body>
@@ -2564,6 +2600,38 @@ function submitKCEntry() {
 // ===== GALLERY =====
 
 
+</script>
+
+<!-- AGBARA NLA POPUP (shows until end of Wed 2 Dec 2026, Lagos time) -->
+<div class="an-overlay" id="anOverlay" role="dialog" aria-modal="true" aria-labelledby="anTitle">
+  <div class="an-modal">
+    <button class="an-close" id="anClose" aria-label="Close">&times;</button>
+    <img class="an-art" src="/agbaranla/poster-portrait-dark.webp" alt="Agbara Nla: The Return private screening poster" width="1600" height="2000">
+    <div class="an-body">
+      <div class="an-badge">Hosted by RCCG MPS</div>
+      <h2 class="an-title" id="anTitle">Agbara Nla: <span>The Return</span></h2>
+      <div class="an-sub">| Private Screening</div>
+      <p class="an-meta"><b>Wed, 2nd December &bull; 6:30 PM</b><br>MPS Park, Pa Akindayomi Road,<br>Redemption City</p>
+      <a class="an-cta" href="/agbaranla/">Register to get your ticket pass</a>
+      <p class="an-note">Seating is limited. Registration does not guarantee a seat.</p>
+    </div>
+  </div>
+</div>
+<a class="an-pill" id="anPill" href="/agbaranla/">&#127916; Agbara Nla &middot; Register</a>
+<script>
+(function(){
+  var END = new Date('2026-12-02T23:59:59+01:00');
+  var params = new URLSearchParams(location.search);
+  var force = params.has('anpreview');
+  if (!force && new Date() > END) return;
+  var ov = document.getElementById('anOverlay'), pill = document.getElementById('anPill');
+  function open(){ ov.classList.add('show'); requestAnimationFrame(function(){ requestAnimationFrame(function(){ ov.classList.add('in'); }); }); document.body.style.overflow='hidden'; pill.classList.remove('show'); }
+  function close(){ ov.classList.remove('in'); setTimeout(function(){ ov.classList.remove('show'); }, 400); document.body.style.overflow=''; pill.classList.add('show'); }
+  document.getElementById('anClose').addEventListener('click', close);
+  ov.addEventListener('click', function(e){ if (e.target === ov) close(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && ov.classList.contains('show')) close(); });
+  setTimeout(open, 800);
+})();
 </script>
 </body>
 </html>
